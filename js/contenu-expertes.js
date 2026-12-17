@@ -8,6 +8,7 @@
   const G = window.G;
   const f = M.frac;
   const C = G.colors;
+  const F = window.Fig;
 
   const mat = M.mat;
 
@@ -135,6 +136,38 @@
     ],
     formula: ['z<sub>AB</sub> = z<sub>B</sub> − z<sub>A</sub>', 'z<sub>I</sub> = ' + f('z<sub>A</sub> + z<sub>B</sub>', '2')],
     ex: 'A(2 + i) et B(1 + 3i) : le vecteur AB a pour affixe −1 + 2i et le milieu a pour affixe 1,5 + 2i.',
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: -3.6, xmax: 3.6, ymin: -3.4, ymax: 3.6 },
+        params: [
+          { key: 'a', label: 'partie réelle a', min: -3, max: 3, step: 0.25, value: 2, decimals: 2 },
+          { key: 'b', label: 'partie imaginaire b', min: -3, max: 3, step: 0.25, value: 1.5, decimals: 2 },
+        ],
+        draw(p) {
+          const a = p.state.a;
+          const b = p.state.b;
+          p.text(3.25, 0.3, 'Re(z)', { color: C.MUTED, size: 11, align: 'right' });
+          p.text(0.18, 3.25, 'Im(z)', { color: C.MUTED, size: 11 });
+          p.line(0, 0, a, b, { color: C.ACCENT, width: 3 });
+          p.line(a, b, a, -b, { color: 'rgba(243,240,255,0.3)', width: 1.4, dash: [5, 5] });
+          p.dot(a, b, { color: C.ACCENT, r: 5.5, label: 'M(z)' });
+          p.dot(a, -b, { color: C.RED, r: 4.5, label: 'M′' });
+          p.dot(0, 0, { color: C.MUTED, r: 3.5, label: 'O' });
+        },
+        readout(s) {
+          const a = s.a;
+          const b = s.b;
+          const mod = Math.hypot(a, b);
+          const deg = (Math.atan2(b, a) * 180) / Math.PI;
+          return (
+            `<div class="kv"><dt>z</dt><dd>${M.com(a)} ${b < 0 ? '−' : '+'} ${M.com(Math.abs(b))} i</dd></div>` +
+            `<div class="kv"><dt>|z|</dt><dd>${M.com(mod, 3)}</dd></div>` +
+            `<div class="kv"><dt>arg z</dt><dd>${mod < 1e-9 ? 'non défini' : `${M.com(deg, 1)}°`}</dd></div>`
+          );
+        },
+        caption: 'Le point M′ est le symétrique de M par rapport à l’axe réel : il représente le conjugué de z.',
+      });
+    },
   });
 
   K.slide('complexes-trigo', {
@@ -219,6 +252,46 @@
     ],
     formula: ['z<sub>k</sub> = e<sup>2i k π / n</sup>,  k = 0, …, n − 1'],
     ex: 'z³ = 1 : les racines sont 1, e<sup>2iπ/3</sup> = −1/2 + i√3/2 et e<sup>4iπ/3</sup> = −1/2 − i√3/2 : un triangle équilatéral.',
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: -1.6, xmax: 1.6, ymin: -1.5, ymax: 1.5 },
+        params: [
+          { key: 'n', label: 'entier n', min: 2, max: 8, step: 1, value: 5, decimals: 0 },
+        ],
+        draw(p) {
+          const n = Math.round(p.state.n);
+          const ctx = p.ctx;
+          const [cx, cy] = p.map(0, 0);
+          const rad = p.s;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(108,200,255,0.6)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          const pts = [];
+          for (let k = 0; k < n; k += 1) {
+            const t = (2 * Math.PI * k) / n;
+            pts.push([Math.cos(t), Math.sin(t)]);
+          }
+          pts.forEach((pt, i) => {
+            const nxt = pts[(i + 1) % n];
+            p.line(pt[0], pt[1], nxt[0], nxt[1], { color: 'rgba(255,184,107,0.55)', width: 1.6 });
+            p.dot(pt[0], pt[1], { color: C.ACCENT, r: 4.5, ring: C.BLUE });
+          });
+          p.dot(0, 0, { color: C.MUTED, r: 3 });
+        },
+        readout(s) {
+          const n = Math.round(s.n);
+          return (
+            `<div class="kv"><dt>n racines</dt><dd>cos(2kπ/n) + i sin(2kπ/n)</dd></div>` +
+            `<div class="kv"><dt>polygone</dt><dd>${n} sommets réguliers</dd></div>`
+          );
+        },
+        caption: 'Les racines n-ièmes de l’unité forment un polygone régulier inscrit dans le cercle unité.',
+      });
+    },
   });
 
   K.slide('complexes-trigo', {
@@ -708,6 +781,94 @@
     ],
     formula: ['a<sub>ij</sub> = nombre d’arêtes entre i et j'],
     ex: 'Un graphe à 3 sommets avec les arêtes 1–2 et 2–3 a pour matrice ' + mat([['0', '1', '0'], ['1', '0', '1'], ['0', '1', '0']]) + '.',
+    plot(canvas, panel) {
+      panel.setAttribute('data-focus-panel', '');
+      const nodes = [
+        { id: 1, x: 2.4, y: 5.2 },
+        { id: 2, x: 7.6, y: 5.2 },
+        { id: 3, x: 7.6, y: 1.2 },
+        { id: 4, x: 2.4, y: 1.2 },
+      ];
+      const edges = new Set(['1-2', '2-3', '3-4']);
+      let selected = null;
+      let nodeScreen = {};
+      const key = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+      const info = document.createElement('div');
+      info.className = 'readouts';
+      const hint = document.createElement('p');
+      hint.className = 'mat-hint';
+      hint.innerHTML = '<strong>Clique sur deux sommets</strong> pour ajouter ou retirer une arête.';
+      panel.appendChild(info);
+      panel.appendChild(hint);
+      function updateInfo() {
+        const rows = nodes.map((n) =>
+          nodes.map((m) => (n.id === m.id ? '0' : edges.has(key(n.id, m.id)) ? '1' : '0')),
+        );
+        const deg = nodes.map(
+          (n) => nodes.filter((m) => m.id !== n.id && edges.has(key(n.id, m.id))).length,
+        );
+        info.innerHTML =
+          `<div class="kv"><dt>degrés</dt><dd>${deg.map((d, i) => `sommet ${i + 1} : ${d}`).join(' · ')}</dd></div>` +
+          `<div style="display:flex;justify-content:center;margin-top:8px">${M.mat(rows, {
+            label: 'matrice d’adjacence',
+          })}</div>`;
+      }
+      const env = G.frame(canvas, panel, {
+        view: { xmin: 0, xmax: 10, ymin: 0, ymax: 6.4 },
+        grid: false,
+        axes: false,
+        draw(p) {
+          nodes.forEach((n) => {
+            const [sx, sy] = p.map(n.x, n.y);
+            nodeScreen[n.id] = { x: sx, y: sy };
+          });
+          edges.forEach((edgeKey) => {
+            const [a, b] = edgeKey.split('-').map(Number);
+            const na = nodes.find((n) => n.id === a);
+            const nb = nodes.find((n) => n.id === b);
+            p.line(na.x, na.y, nb.x, nb.y, { color: 'rgba(108,200,255,0.75)', width: 2.6 });
+          });
+          nodes.forEach((n) => {
+            const isSel = selected === n.id;
+            p.dot(n.x, n.y, {
+              color: isSel ? C.ACCENT : C.VIOLET,
+              r: 15,
+              ring: isSel ? C.ACCENT : 'rgba(243,240,255,0.35)',
+            });
+            p.text(n.x, n.y, String(n.id), {
+              color: '#12131f', bold: true, align: 'center', dy: 0, size: 13,
+            });
+          });
+        },
+        caption: 'La matrice d’adjacence se remplit toute seule : aᵢⱼ = 1 si les sommets i et j sont reliés.',
+      });
+      canvas.addEventListener('click', (event) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        let hit = null;
+        Object.entries(nodeScreen).forEach(([id, pt]) => {
+          if (Math.hypot(x - pt.x, y - pt.y) < 27) hit = Number(id);
+        });
+        if (!hit) {
+          selected = null;
+          env.redraw();
+          return;
+        }
+        if (selected == null) selected = hit;
+        else if (selected === hit) selected = null;
+        else {
+          const k = key(selected, hit);
+          if (edges.has(k)) edges.delete(k);
+          else edges.add(k);
+          selected = null;
+        }
+        updateInfo();
+        env.redraw();
+      });
+      updateInfo();
+      return env;
+    },
   });
 
   K.slide('matrices-graphes', {
@@ -775,6 +936,95 @@
     ],
     formula: ['P = (p<sub>ij</sub>),  Σ<sub>j</sub> p<sub>ij</sub> = 1'],
     ex: 'Deux états A et B : P = ' + mat([['0,7', '0,3'], ['0,4', '0,6']]) + '. Depuis A, on reste en A avec probabilité 0,7 et on va en B avec 0,3.',
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: 0, xmax: 10, ymin: 0, ymax: 6.2 },
+        grid: false,
+        axes: false,
+        draw(p) {
+          const ctx = p.ctx;
+          const R = Math.min(p.w, p.h) * 0.085;
+          const [ax, ay] = p.map(2.7, 2.9);
+          const [bx, by] = p.map(7.3, 2.9);
+          const node = (x, y, label, color) => {
+            ctx.save();
+            ctx.fillStyle = 'rgba(108, 200, 255, 0.12)';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(x, y, R, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#f3f0ff';
+            ctx.font = `700 ${15 * p.fs}px system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, x, y + 1);
+            ctx.restore();
+          };
+          const arrow = (x1, y1, x2, y2, color, label, labelDy) => {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const L = Math.hypot(dx, dy) || 1;
+            const ux = dx / L;
+            const uy = dy / L;
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            const h = 10;
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - ux * h - uy * h * 0.55, y2 - uy * h + ux * h * 0.55);
+            ctx.lineTo(x2 - ux * h + uy * h * 0.55, y2 - uy * h - ux * h * 0.55);
+            ctx.closePath();
+            ctx.fill();
+            ctx.font = `600 ${12 * p.fs}px system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(label, (x1 + x2) / 2, (y1 + y2) / 2 + (labelDy || 0));
+            ctx.restore();
+          };
+          // B → A, below the nodes
+          arrow(bx - R * 0.5, by + R * 1.25, ax + R * 0.5, ay + R * 1.25, C.SIN, '0,4', 16);
+          // A → B, above the nodes
+          arrow(ax + R * 0.5, ay - R * 1.25, bx - R * 0.5, by - R * 1.25, C.ACCENT, '0,3', -10);
+          // Self loops: open arcs ending with a small arrowhead.
+          const loop = (cx, cy, label) => {
+            ctx.save();
+            ctx.strokeStyle = C.VIOLET;
+            ctx.fillStyle = C.VIOLET;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy - R * 0.3, R * 1.25, Math.PI * 1.18, Math.PI * 1.82);
+            ctx.stroke();
+            const ex2 = cx + R * 1.25 * Math.cos(Math.PI * 1.82);
+            const ey2 = cy - R * 0.3 + R * 1.25 * Math.sin(Math.PI * 1.82);
+            const tx = -Math.sin(Math.PI * 1.82);
+            const ty = Math.cos(Math.PI * 1.82);
+            const h2 = 9;
+            ctx.beginPath();
+            ctx.moveTo(ex2 + tx * 3, ey2 + ty * 3);
+            ctx.lineTo(ex2 - tx * h2 - ty * h2 * 0.55, ey2 - ty * h2 + tx * h2 * 0.55);
+            ctx.lineTo(ex2 - tx * h2 + ty * h2 * 0.55, ey2 - ty * h2 - tx * h2 * 0.55);
+            ctx.closePath();
+            ctx.fill();
+            ctx.font = `600 ${12 * p.fs}px system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(label, cx, cy - R * 2.15);
+            ctx.restore();
+          };
+          loop(ax, ay, '0,7');
+          loop(bx, by, '0,6');
+          node(ax, ay, 'A', C.ACCENT);
+          node(bx, by, 'B', C.SIN);
+        },
+        caption: 'Graphe probabiliste : la somme des probabilités qui partent de chaque sommet vaut 1.',
+      });
+    },
   });
 
   K.slide('suites-matrices', {

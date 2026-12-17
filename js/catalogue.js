@@ -9,7 +9,7 @@ window.MATHS_COURS = {
       court: 'Première',
       sousTitre: 'Spécialité mathématiques',
       resume: 'Le programme de première : suites, fonctions, dérivation, trigonométrie, géométrie et probabilités.',
-      accent: '#e3c79e',
+      accent: '#ffb86b',
       chapitres: [
         { id: 'suites', titre: 'Suites numériques', resume: 'Génération, variations, suites arithmétiques et géométriques, sommes.' },
         { id: 'fonctions-reference', titre: 'Fonctions de référence', resume: 'Carré, cube, inverse, racine carrée : parité, variations, transformations.' },
@@ -31,7 +31,7 @@ window.MATHS_COURS = {
       court: 'Terminale',
       sousTitre: 'Spécialité mathématiques',
       resume: 'Le programme de terminale : analyse, intégration, probabilités et géométrie de l’espace.',
-      accent: '#b4a8f0',
+      accent: '#b39cff',
       chapitres: [
         { id: 'combinatoire', titre: 'Combinatoire et dénombrement', resume: 'Permutations, arrangements, combinaisons, binôme.' },
         { id: 'espace-vecteurs', titre: 'Vecteurs, droites et plans de l’espace', resume: 'Colinéarité, coplanarité, positions relatives, repérage.' },
@@ -55,7 +55,7 @@ window.MATHS_COURS = {
       court: 'Expertes',
       sousTitre: 'Option mathématiques expertes',
       resume: 'Nombres complexes, arithmétique, graphes et matrices : le programme de l’option.',
-      accent: '#8fcbb6',
+      accent: '#5ef2c8',
       chapitres: [
         { id: 'complexes-algebrique', titre: 'Nombres complexes : point de vue algébrique', resume: 'Forme algébrique, conjugué, module, équations.' },
         { id: 'complexes-trigo', titre: 'Nombres complexes : point de vue géométrique', resume: 'Affixe, argument, forme exponentielle, transformations.' },

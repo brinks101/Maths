@@ -102,7 +102,7 @@
           const radius = p.state.r;
           const y = 0.8;
           p.line(p.bounds.xmin, y, p.bounds.xmax, y, {
-            color: 'rgba(246, 241, 232, 0.22)',
+            color: 'rgba(243, 240, 255, 0.22)',
             width: 2,
           });
           p.line(a - radius, y, a + radius, y, { color: C.ACCENT, width: 7 });

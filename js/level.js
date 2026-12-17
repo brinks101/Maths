@@ -15,6 +15,10 @@
   document.getElementById('level-crumb').textContent = niveau.nom;
   document.getElementById('level-kicker').textContent = niveau.sousTitre;
   document.getElementById('level-resume').textContent = niveau.resume;
+  const count = document.getElementById('level-count');
+  if (count) {
+    count.textContent = `${niveau.chapitres.length} chapitres · une notion par diapo`;
+  }
 
   const list = document.getElementById('chapter-list');
   niveau.chapitres.forEach((chapitre, i) => {
@@ -25,7 +29,7 @@
     a.innerHTML =
       `<span class="chapter-num">${String(i + 1).padStart(2, '0')}</span>` +
       `<span class="chapter-name"><strong>${chapitre.titre}</strong><small>${chapitre.resume}</small></span>` +
-      `<span class="chapter-go">Ouvrir <span aria-hidden="true">→</span></span>`;
+      `<span class="chapter-go" aria-hidden="true">→</span>`;
     li.appendChild(a);
     list.appendChild(li);
   });

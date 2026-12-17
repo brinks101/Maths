@@ -5,13 +5,13 @@
   const M = window.M;
   const slides = (window.MATHS_SLIDES = window.MATHS_SLIDES || []);
 
-  const INK = '#f6f1e8';
-  const MUTED = 'rgba(246, 241, 232, 0.5)';
-  const AXIS = 'rgba(246, 241, 232, 0.22)';
-  const ACCENT = '#b4a8f0';
-  const COS = '#e3c79e';
-  const SIN = '#8fcbb6';
-  const SOLUTION = '#7cb0ff';
+  const INK = '#f3f0ff';
+  const MUTED = 'rgba(243, 240, 255, 0.5)';
+  const AXIS = 'rgba(243, 240, 255, 0.22)';
+  const ACCENT = '#b39cff';
+  const COS = '#ffb86b';
+  const SIN = '#5ef2c8';
+  const SOLUTION = '#6cc8ff';
 
   const f = (num, den) => M.frac(num, den);
   const R2 = M.sqrt('2');
@@ -30,7 +30,7 @@
     const fs = M.textScale(w, h, 380);
     ctx.save();
     ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(246, 241, 232, 0.055)';
+    ctx.strokeStyle = 'rgba(243, 240, 255, 0.055)';
     [0.25, 0.5, 0.75].forEach((k) => {
       ctx.beginPath();
       ctx.arc(g.cx, g.cy, g.R * k, 0, Math.PI * 2);
@@ -43,12 +43,12 @@
     ctx.moveTo(g.cx, g.cy - g.R - 20);
     ctx.lineTo(g.cx, g.cy + g.R + 20);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(246, 241, 232, 0.34)';
+    ctx.strokeStyle = 'rgba(243, 240, 255, 0.34)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.arc(g.cx, g.cy, g.R, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(246, 241, 232, 0.5)';
+    ctx.fillStyle = 'rgba(243, 240, 255, 0.5)';
     ctx.font = `${11 * fs}px system-ui, sans-serif`;
     ctx.fillText('1', g.cx + g.R - 2, g.cy + 16 * fs);
     ctx.fillText('−1', g.cx - g.R - 14 * fs, g.cy + 16 * fs);
@@ -103,7 +103,7 @@
     ctx.stroke();
 
     const m = Math.min(16 * fs, adj * 0.3, opp * 0.3);
-    ctx.strokeStyle = 'rgba(246, 241, 232, 0.5)';
+    ctx.strokeStyle = 'rgba(243, 240, 255, 0.5)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(B.x - m, B.y);
@@ -163,7 +163,7 @@
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = 'rgba(246, 241, 232, 0.85)';
+    ctx.strokeStyle = 'rgba(243, 240, 255, 0.85)';
     ctx.lineWidth = 2.6;
     line(ctx, g.cx, g.cy, p.x, p.y);
 
@@ -197,14 +197,14 @@
 
     ctx.save();
     ctx.setLineDash([5, 5]);
-    ctx.strokeStyle = 'rgba(246, 241, 232, 0.3)';
+    ctx.strokeStyle = 'rgba(243, 240, 255, 0.3)';
     ctx.lineWidth = 1.4;
     line(ctx, g.cx + g.R, 8, g.cx + g.R, h - 8);
     ctx.strokeStyle = 'rgba(180, 168, 240, 0.5)';
     line(ctx, g.cx, g.cy, g.cx + g.R, g.cy - shown);
     ctx.restore();
 
-    ctx.strokeStyle = 'rgba(246, 241, 232, 0.55)';
+    ctx.strokeStyle = 'rgba(243, 240, 255, 0.55)';
     ctx.lineWidth = 1.8;
     line(ctx, g.cx, g.cy, p.x, p.y);
 
@@ -288,7 +288,7 @@
     ctx.save();
     ctx.setLineDash([5, 5]);
     ctx.lineWidth = 1.6;
-    ctx.strokeStyle = 'rgba(246, 241, 232, 0.32)';
+    ctx.strokeStyle = 'rgba(243, 240, 255, 0.32)';
     if (cfg.sym === 'ox') line(ctx, g.cx - g.R - 14, g.cy, g.cx + g.R + 14, g.cy);
     else if (cfg.sym === 'oy') line(ctx, g.cx, g.cy - g.R - 14, g.cx, g.cy + g.R + 14);
     else if (cfg.sym === 'o') line(ctx, p.x, p.y, q.x, q.y);
@@ -306,7 +306,7 @@
     ctx.restore();
 
     ctx.lineWidth = 2.4;
-    ctx.strokeStyle = 'rgba(246, 241, 232, 0.6)';
+    ctx.strokeStyle = 'rgba(243, 240, 255, 0.6)';
     line(ctx, g.cx, g.cy, p.x, p.y);
     ctx.strokeStyle = COS;
     line(ctx, g.cx, g.cy, q.x, q.y);
@@ -314,7 +314,7 @@
     ctx.save();
     ctx.setLineDash([3, 4]);
     ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(246, 241, 232, 0.22)';
+    ctx.strokeStyle = 'rgba(243, 240, 255, 0.22)';
     line(ctx, q.x, q.y, q.x, g.cy);
     line(ctx, q.x, q.y, g.cx, q.y);
     ctx.restore();

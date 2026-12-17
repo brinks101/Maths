@@ -10,6 +10,7 @@
   const r = M.sqrt;
   const T = M.tex;
   const C = G.colors;
+  const F = window.Fig;
 
   /* ==================== Combinatoire et dénombrement ==================== */
 
@@ -159,6 +160,78 @@
       'Deux plans sont sécants selon une droite, ou parallèles (confondus ou strictement parallèles).',
     ],
     ex: 'Dans un cube, les arêtes [AB] et [HG] sont parallèles ; [AB] et [CG] ne sont ni sécantes ni parallèles : elles sont non coplanaires.',
+    plot(canvas, panel) {
+      let mode = 'plans-secants';
+      const notes = {
+        'plans-secants': 'Deux plans sécants se coupent selon une droite Δ.',
+        'plans-paralleles': 'Deux plans parallèles n’ont aucun point commun.',
+        'droite-plan': 'Une droite qui n’est pas parallèle au plan le coupe en un point M.',
+        'non-coplanaires': 'Deux droites non coplanaires ne sont ni sécantes ni parallèles.',
+      };
+      const env = G.frame(canvas, panel, {
+        view: { xmin: -2.9, xmax: 3.1, ymin: -2.2, ymax: 2.5 },
+        grid: false,
+        axes: false,
+        draw(p) {
+          const proj = F.view3({ yaw: 28, kx: 0.55, ky: 0.38 });
+          if (mode === 'plans-secants') {
+            F.plane3(p, proj, [[-2, -1.4, -0.2], [2, -1.4, -0.2], [2, 1.4, -0.2], [-2, 1.4, -0.2]], {
+              fill: 'rgba(108,200,255,0.16)', stroke: C.BLUE, width: 1.6,
+            });
+            F.plane3(p, proj, [[-2, -0.1, -1.5], [2, -0.1, -1.5], [2, 0.1, 1.5], [-2, 0.1, 1.5]], {
+              fill: 'rgba(255,143,171,0.14)', stroke: C.RED, width: 1.6,
+            });
+            F.line3(p, proj, [-2.1, 0, 0], [2.1, 0, 0], { color: C.ACCENT, width: 3 });
+            F.text3(p, proj, [-1.7, 1.0, -0.2], 'P₁', { color: C.BLUE, bold: true });
+            F.text3(p, proj, [-1.7, -0.1, 0.9], 'P₂', { color: C.RED, bold: true });
+            F.text3(p, proj, [1.8, 0, 0], 'Δ', { color: C.ACCENT, bold: true, dy: -14 });
+          } else if (mode === 'plans-paralleles') {
+            F.plane3(p, proj, [[-1.8, -1.3, -0.8], [1.8, -1.3, -0.8], [1.8, 1.3, -0.8], [-1.8, 1.3, -0.8]], {
+              fill: 'rgba(108,200,255,0.16)', stroke: C.BLUE, width: 1.6,
+            });
+            F.plane3(p, proj, [[-1.8, -1.3, 0.8], [1.8, -1.3, 0.8], [1.8, 1.3, 0.8], [-1.8, 1.3, 0.8]], {
+              fill: 'rgba(179,156,255,0.14)', stroke: C.VIOLET, width: 1.6,
+            });
+            F.line3(p, proj, [0, 0, -0.8], [0, 0, 0.8], { color: C.SIN, width: 2, dash: [5, 5] });
+            F.text3(p, proj, [-1.45, 0.95, -0.8], 'P₁', { color: C.BLUE, bold: true });
+            F.text3(p, proj, [-1.45, 0.95, 0.8], 'P₂', { color: C.VIOLET, bold: true });
+            F.text3(p, proj, [0, 0, 0.8], 'P₁ ∥ P₂', { color: C.MUTED, size: 12, dx: 10, dy: -8 });
+          } else if (mode === 'droite-plan') {
+            F.plane3(p, proj, [[-1.9, -1.4, 0], [1.9, -1.4, 0], [1.9, 1.4, 0], [-1.9, 1.4, 0]], {
+              fill: 'rgba(108,200,255,0.16)', stroke: C.BLUE, width: 1.6,
+            });
+            F.line3(p, proj, [-1.5, -1.5, -1.2], [1.3, 1.3, 1.04], { color: C.RED, width: 2.6 });
+            F.dot3(p, proj, [0, 0, 0], { color: C.ACCENT, r: 5.5, label: 'M' });
+            F.text3(p, proj, [-1.4, -1.4, -1.2], 'd', { color: C.RED, bold: true, dy: -12 });
+            F.text3(p, proj, [1.25, 0.95, 0], 'P', { color: C.BLUE, bold: true });
+          } else {
+            F.line3(p, proj, [-1.8, -0.9, 0], [1.8, -0.9, 0], { color: C.RED, width: 2.6 });
+            F.line3(p, proj, [0.8, -1.7, 1.2], [0.8, 1.7, 1.2], { color: C.BLUE, width: 2.6 });
+            F.text3(p, proj, [1.55, -0.9, 0], 'd₁', { color: C.RED, bold: true, dy: -12 });
+            F.text3(p, proj, [0.8, 1.5, 1.2], 'd₂', { color: C.BLUE, bold: true, dx: 8 });
+          }
+        },
+      });
+      F.chips(
+        panel,
+        [
+          { label: 'Plans sécants', value: 'plans-secants' },
+          { label: 'Plans parallèles', value: 'plans-paralleles' },
+          { label: 'Droite et plan', value: 'droite-plan' },
+          { label: 'Non coplanaires', value: 'non-coplanaires' },
+        ],
+        (value) => {
+          mode = value;
+          hint.textContent = notes[value];
+          env.redraw();
+        },
+      );
+      const hint = document.createElement('p');
+      hint.className = 'mat-hint';
+      hint.textContent = notes[mode];
+      panel.appendChild(hint);
+      return env;
+    },
   });
 
   K.slide('espace-vecteurs', {
@@ -206,34 +279,55 @@
     formula: ['repère (O ; i, j, k)'],
     plot(canvas, panel) {
       return G.frame(canvas, panel, {
-        view: { xmin: -1, xmax: 3.5, ymin: -1, ymax: 3.5 },
-        params: [],
+        view: { xmin: -0.8, xmax: 2.5, ymin: -0.9, ymax: 2.4 },
+        grid: false,
+        axes: false,
+        params: [
+          {
+            key: 'rot',
+            label: 'rotation',
+            min: -60,
+            max: 60,
+            step: 5,
+            value: 25,
+            decimals: 0,
+            format: (v) => `${v}°`,
+          },
+        ],
         draw(p) {
-          const proj = (x, y, z) => [x + 0.45 * z, y + 0.3 * z];
-          const corners = [
-            [0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0],
-            [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1],
+          const proj = F.view3({ yaw: p.state.rot, kx: 0.55, ky: 0.38 });
+          const pts = [
+            proj(0, 0, 0), proj(1, 0, 0), proj(1, 1, 0), proj(0, 1, 0),
+            proj(0, 0, 1), proj(1, 0, 1), proj(1, 1, 1), proj(0, 1, 1),
           ];
-          const edges = [
-            [0, 1], [1, 2], [2, 3], [3, 0],
-            [4, 5], [5, 6], [6, 7], [7, 4],
-            [0, 4], [1, 5], [2, 6], [3, 7],
-          ];
-          edges.forEach(([i, j]) => {
-            const A = proj(...corners[i]);
-            const B = proj(...corners[j]);
-            p.line(A[0], A[1], B[0], B[1], {
-              color: j >= 4 ? 'rgba(246, 241, 232, 0.35)' : 'rgba(246, 241, 232, 0.6)',
-              width: 1.6,
-            });
+          F.poly(p, [pts[0], pts[1], pts[2], pts[3]], {
+            fill: 'rgba(108,200,255,0.13)', stroke: 'rgba(108,200,255,0.45)', width: 1.4,
           });
-          p.line(0, 0, 1.7, 0, { color: C.RED, width: 2 });
-          p.line(0, 0, 0, 1.7, { color: C.GREEN, width: 2 });
-          p.line(0, 0, 0.7, 0.5, { color: C.BLUE, width: 2 });
-          p.text(1.7, 0, 'i', { color: C.RED, dy: -10 });
-          p.text(0, 1.7, 'j', { color: C.GREEN, dx: 8 });
-          p.text(0.7, 0.5, 'k', { color: C.BLUE, dx: 8 });
+          F.poly(p, [pts[4], pts[5], pts[6], pts[7]], {
+            fill: 'rgba(179,156,255,0.10)', stroke: 'rgba(179,156,255,0.4)', width: 1.4,
+          });
+          [[1, 2, 6, 5], [0, 3, 7, 4]].forEach((face) =>
+            F.poly(p, face.map((k) => pts[k]), { stroke: 'rgba(243,240,255,0.16)', width: 1.2 }),
+          );
+          const edges = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+          edges.forEach(([i, j]) =>
+            p.line(pts[i][0], pts[i][1], pts[j][0], pts[j][1], { color: 'rgba(243,240,255,0.6)', width: 1.5 }),
+          );
+          F.arrow3(p, proj, [0, 0, 0], [1.5, 0, 0], { color: C.RED, width: 2.2, head: 0.14 });
+          F.arrow3(p, proj, [0, 0, 0], [0, 1.5, 0], { color: C.GREEN, width: 2.2, head: 0.14 });
+          F.arrow3(p, proj, [0, 0, 0], [0, 0, 1.5], { color: C.BLUE, width: 2.2, head: 0.14 });
+          F.text3(p, proj, [1.55, 0, 0], 'i', { color: C.RED, bold: true });
+          F.text3(p, proj, [0, 1.55, 0], 'j', { color: C.GREEN, bold: true });
+          F.text3(p, proj, [0, 0, 1.55], 'k', { color: C.BLUE, bold: true });
+          const labels = [
+            ['A', 0, 0, 0], ['B', 1, 0, 0], ['C', 1, 1, 0], ['D', 0, 1, 0],
+            ['E', 0, 0, 1], ['F', 1, 0, 1], ['G', 1, 1, 1], ['H', 0, 1, 1],
+          ];
+          labels.forEach(([name, x, y, z]) =>
+            F.text3(p, proj, [x, y, z], name, { color: C.MUTED, size: 11, dx: 8, dy: -8 }),
+          );
         },
+        caption: 'Fais tourner le cube pour repérer les sommets, les arêtes et le repère (O ; i, j, k).',
       });
     },
   });
@@ -252,6 +346,48 @@
       'Une droite est orthogonale à un plan si et seulement si elle est orthogonale à deux droites sécantes de ce plan.',
     ],
     ex: 'Dans un cube, l’arête [AE] est orthogonale au plan (ABCD) ; elle est orthogonale à [AB] et [AD], qui sont sécantes.',
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: -0.7, xmax: 2.2, ymin: -0.8, ymax: 2.2 },
+        grid: false,
+        axes: false,
+        params: [
+          {
+            key: 'rot',
+            label: 'rotation',
+            min: -55,
+            max: 55,
+            step: 5,
+            value: 25,
+            decimals: 0,
+            format: (v) => `${v}°`,
+          },
+        ],
+        draw(p) {
+          const proj = F.view3({ yaw: p.state.rot, kx: 0.55, ky: 0.38 });
+          const base = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]];
+          const top = [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
+          F.plane3(p, proj, base, {
+            fill: 'rgba(108,200,255,0.18)', stroke: 'rgba(108,200,255,0.55)', width: 1.4,
+          });
+          const pts = base.concat(top);
+          const edges = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+          edges.forEach(([i, j]) => F.line3(p, proj, pts[i], pts[j], { color: 'rgba(243,240,255,0.26)', width: 1.2 }));
+          F.line3(p, proj, [0, 0, 0], [0, 0, 1], { color: C.ACCENT, width: 3.2 });
+          F.line3(p, proj, [0, 0, 0], [1, 0, 0], { color: C.BLUE, width: 2.2 });
+          F.line3(p, proj, [0, 0, 0], [0, 1, 0], { color: C.SIN, width: 2.2 });
+          F.plane3(p, proj, [[0.16, 0, 0], [0.16, 0, 0.16], [0, 0, 0.16]], { stroke: C.ACCENT, width: 1.4 });
+          const labels = [
+            ['A', 0, 0, 0], ['B', 1, 0, 0], ['C', 1, 1, 0], ['D', 0, 1, 0],
+            ['E', 0, 0, 1], ['F', 1, 0, 1], ['G', 1, 1, 1], ['H', 0, 1, 1],
+          ];
+          labels.forEach(([name, x, y, z]) =>
+            F.text3(p, proj, [x, y, z], name, { color: C.MUTED, size: 11, dx: 8, dy: -8 }),
+          );
+        },
+        caption: 'L’arête [AE] est orthogonale à [AB] et [AD], donc au plan (ABCD).',
+      });
+    },
   });
 
   K.slide('espace-orthogonalite', {
@@ -280,6 +416,28 @@
       'Deux plans sont parallèles si et seulement si leurs vecteurs normaux sont colinéaires.',
     ],
     ex: 'Le plan d’équation 2x − y + 3z − 4 = 0 a pour normale n(2 ; −1 ; 3). Le plan 4x − 2y + 6z + 1 = 0 lui est parallèle.',
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: -2.0, xmax: 2.6, ymin: -1.3, ymax: 2.6 },
+        grid: false,
+        axes: false,
+        draw(p) {
+          const proj = F.view3({ yaw: 28, kx: 0.5, ky: 0.4 });
+          F.plane3(p, proj, [[-1.6, -1.1, 0], [1.6, -1.1, 0], [1.6, 1.1, 0], [-1.6, 1.1, 0]], {
+            fill: 'rgba(108,200,255,0.13)', stroke: 'rgba(108,200,255,0.5)', width: 1.5,
+          });
+          F.arrow3(p, proj, [0, 0, 0], [0, 0, 1.7], { color: C.ACCENT, width: 2.8, head: 0.16 });
+          F.arrow3(p, proj, [0, 0, 0], [1.3, 0, 0], { color: C.SIN, width: 2.2, head: 0.14 });
+          F.arrow3(p, proj, [0, 0, 0], [0, 1.1, 0], { color: C.BLUE, width: 2.2, head: 0.14 });
+          F.text3(p, proj, [0, 0, 1.7], 'n', { color: C.ACCENT, bold: true, dx: 8 });
+          F.text3(p, proj, [1.3, 0, 0], 'u', { color: C.SIN, bold: true, dx: 8 });
+          F.text3(p, proj, [0, 1.1, 0], 'v', { color: C.BLUE, bold: true, dx: 8 });
+          F.text3(p, proj, [0, 0, 0], 'A', { color: C.MUTED, size: 11, dx: -14, dy: 8 });
+          F.plane3(p, proj, [[0.16, 0, 0], [0.16, 0, 0.16], [0, 0, 0.16]], { stroke: C.ACCENT, width: 1.2 });
+        },
+        caption: 'n est orthogonal aux deux vecteurs u et v du plan : n est normal au plan.',
+      });
+    },
   });
 
   K.slide('espace-orthogonalite', {
@@ -291,6 +449,42 @@
     ],
     formula: ['d(M, P) = ' + f('|ax₀ + by₀ + cz₀ + d|', '√(a² + b² + c²)')],
     ex: 'Distance de M(1 ; 1 ; 1) au plan x + 2y + 2z − 3 = 0 : |1 + 2 + 2 − 3|/3 = 2/3.',
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: -2.2, xmax: 2.4, ymin: -1.2, ymax: 2.6 },
+        grid: false,
+        axes: false,
+        params: [
+          {
+            key: 'h',
+            label: 'hauteur de M',
+            min: 0.4,
+            max: 2.2,
+            step: 0.1,
+            value: 1.4,
+            decimals: 1,
+          },
+        ],
+        draw(p) {
+          const proj = F.view3({ yaw: 28, kx: 0.5, ky: 0.4 });
+          const h = p.state.h;
+          F.plane3(p, proj, [[-1.6, -1.1, 0], [1.6, -1.1, 0], [1.6, 1.1, 0], [-1.6, 1.1, 0]], {
+            fill: 'rgba(108,200,255,0.13)', stroke: 'rgba(108,200,255,0.5)', width: 1.5,
+          });
+          F.line3(p, proj, [0.8, 0.5, 0], [0.8, 0.5, h], { color: C.ACCENT, width: 2.6, dash: [6, 4] });
+          F.dot3(p, proj, [0.8, 0.5, h], { color: C.ACCENT, r: 5, label: 'M', dx: 12, dy: -4 });
+          F.dot3(p, proj, [0.8, 0.5, 0], { color: C.SIN, r: 4.5, label: 'H', dx: -16, dy: 10 });
+          F.arrow3(p, proj, [0.8, 0.5, h], [0.8, 0.5, h + 0.65], { color: C.VIOLET, width: 2, head: 0.12 });
+          F.text3(p, proj, [0.8, 0.5, h + 0.65], 'n', { color: C.VIOLET, bold: true, dx: 8, dy: -8 });
+          p.text(0.3, 1.02, 'd(M, P)', { color: C.ACCENT, bold: true, size: 12, align: 'right' });
+          F.text3(p, proj, [-1.1, 0.75, 0], 'P', { color: C.BLUE, bold: true });
+        },
+        readout(s) {
+          return `<div class="kv"><dt>d(M, P) = MH</dt><dd>${M.com(s.h)}</dd></div>`;
+        },
+        caption: 'La distance est portée par la normale au plan.',
+      });
+    },
   });
 
   K.slide('espace-orthogonalite', {
@@ -322,6 +516,82 @@
       'La distance du centre au plan permet de trouver le rayon du cercle d’intersection : r² = R² − d².',
     ],
     ex: 'Sphère de centre O et de rayon 3 : x² + y² + z² = 9. Le plan z = 0 la coupe selon le cercle x² + y² = 9.',
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: -4.8, xmax: 4.8, ymin: -4.4, ymax: 4.4 },
+        grid: false,
+        axes: false,
+        params: [
+          { key: 'R', label: 'rayon R', min: 1.5, max: 4, step: 0.1, value: 3, decimals: 1 },
+          { key: 'd', label: 'distance d du centre', min: 0, max: 4.2, step: 0.1, value: 1.6, decimals: 1 },
+        ],
+        draw(p) {
+          const R = p.state.R;
+          const d = p.state.d;
+          const ctx = p.ctx;
+          const [cx, cy] = p.map(0, 0);
+          const rad = R * p.s;
+          ctx.save();
+          ctx.fillStyle = 'rgba(108, 200, 255, 0.07)';
+          ctx.strokeStyle = 'rgba(108, 200, 255, 0.65)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(108, 200, 255, 0.22)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rad, rad * 0.26, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          const [px, py] = p.map(0, d);
+          ctx.fillStyle = 'rgba(255, 143, 171, 0.12)';
+          ctx.strokeStyle = 'rgba(255, 143, 171, 0.6)';
+          ctx.beginPath();
+          ctx.ellipse(px, py, rad * 1.16, rad * 0.22, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          if (d < R) {
+            const r = Math.sqrt(R * R - d * d);
+            ctx.strokeStyle = C.ACCENT;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.ellipse(px, py, r * p.s, r * p.s * 0.26, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(243, 240, 255, 0.55)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px + r * p.s, py);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            p.dot(0, 0, { color: C.BLUE, r: 4, label: 'O' });
+            p.line(0, 0, 0, d, { color: 'rgba(243,240,255,0.45)', width: 1.2, dash: [4, 4] });
+            p.text(0.22, d / 2, 'd', { color: C.MUTED, bold: true, size: 12 });
+            p.text(r / 2, d + 0.28, 'r', { color: C.ACCENT, bold: true, size: 12 });
+            p.text(0, d - 0.42, 'plan P', { color: C.RED, bold: true, align: 'center', size: 12 });
+          } else if (Math.abs(d - R) < 0.06) {
+            p.dot(0, d, { color: C.ACCENT, r: 5, label: 'plan tangent' });
+          }
+          ctx.restore();
+        },
+        readout(s) {
+          const R = s.R;
+          const d = s.d;
+          if (d < R - 0.05) {
+            const r = Math.sqrt(R * R - d * d);
+            return (
+              `<div class="kv"><dt>r² = R² − d²</dt><dd>${M.com(R * R)} − ${M.com(d * d)} = ${M.com(r * r)}</dd></div>` +
+              `<div class="kv"><dt>rayon du cercle</dt><dd>r ≈ ${M.com(r)}</dd></div>`
+            );
+          }
+          if (Math.abs(d - R) <= 0.05) return '<div class="kv"><dt>plan tangent</dt><dd>un seul point commun</dd></div>';
+          return '<div class="kv"><dt>plan extérieur</dt><dd>aucun point commun</dd></div>';
+        },
+        caption: 'Fais varier d et R : le plan coupe la sphère selon un cercle de rayon r.',
+      });
+    },
   });
 
   K.slide('espace-orthogonalite', {
@@ -1016,7 +1286,7 @@
         params: [{ key: 'a', label: 'point a', min: -6, max: 6, step: 0.1, value: 0 }],
         draw(p) {
           p.plot((x) => Math.sin(x), { color: C.ACCENT });
-          p.plot((x) => Math.cos(x), { color: 'rgba(143, 203, 182, 0.55)', width: 1.8 });
+          p.plot((x) => Math.cos(x), { color: 'rgba(94, 242, 200, 0.55)', width: 1.8 });
           p.tangent((x) => Math.sin(x), p.state.a, { color: C.BLUE, half: 1.4 });
         },
         readout(s) {
@@ -1188,7 +1458,7 @@
           const b = p.state.b;
           const fn = (x) => 0.4 * x * x + 0.5;
           p.plot(fn, { color: C.ACCENT });
-          p.area(fn, a, b, { color: 'rgba(227, 199, 158, 0.24)', stroke: C.ACCENT });
+          p.area(fn, a, b, { color: 'rgba(255, 184, 107, 0.24)', stroke: C.ACCENT });
           p.vline(a, { color: 'rgba(124, 176, 255, 0.5)' });
           p.vline(b, { color: 'rgba(124, 176, 255, 0.5)' });
         },
@@ -1229,8 +1499,8 @@
           for (let i = 0; i < n; i += 1) {
             const x = a + i * w;
             p.rect(x, 0, w, fn(x), {
-              fill: 'rgba(227, 199, 158, 0.16)',
-              stroke: 'rgba(227, 199, 158, 0.5)',
+              fill: 'rgba(255, 184, 107, 0.16)',
+              stroke: 'rgba(255, 184, 107, 0.5)',
               width: 1,
             });
           }

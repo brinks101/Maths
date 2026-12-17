@@ -104,10 +104,38 @@ window.M = (function () {
       /\[([^\]]+)\]<sub>([^<]*)<\/sub><sup>([^<]*)<\/sup>/g,
       (_, body, a, b) => evalAt(body, a, b),
     );
-    out = out.replace(/Σ<sub>([^<]*)<\/sub><sup>([^<]*)<\/sup>/g, (_, a, b) => sum(a, b));
-    // A bare ∫ (linearity, notation) also gets the display treatment, unless
-    // it already belongs to a generated .int-sign.
+    out = out.replace(
+      /Σ<sub>((?:[^<]|<sup>[^<]*<\/sup>)*)<\/sub><sup>([^<]*)<\/sup>/g,
+      (_, a, b) => sum(a, b),
+    );
+    out = out.replace(
+      /Σ<sub>((?:[^<]|<sup>[^<]*<\/sup>)*)<\/sub>/g,
+      (_, a) =>
+        '<span class="sum sum-lower"><span class="sum-sign">Σ</span>' +
+        `<span class="sum-limits"><span></span><span>${a}</span></span></span>`,
+    );
+    // Limit notation: “lim” with its condition stacked underneath.
+    out = out.replace(
+      /lim<sub>((?:[^<]|<sup>[^<]*<\/sup>)*)<\/sub>/g,
+      (_, under) =>
+        `<span class="op-lim"><span class="lim-op">lim</span>` +
+        `<span class="lim-under">${under}</span></span>`,
+    );
+    // Radicals written as √(…), innermost first, then single-token √n.
+    let prev;
+    do {
+      prev = out;
+      out = out.replace(
+        /√\(((?:[^()]|\([^()]*\))*)\)/g,
+        (_, inner) => `<span class="sqrt"><span class="rad">${inner}</span></span>`,
+      );
+    } while (out !== prev);
+    out = out.replace(/√([\p{L}\p{N}])/gu, '<span class="sqrt"><span class="rad">$1</span></span>');
+    // A bare ∫, Σ or Π (linearity, notation) also gets the display treatment,
+    // unless it already belongs to a generated sign.
     out = out.replace(/(?<!int-sign">)∫/g, '<span class="int-standalone">∫</span>');
+    out = out.replace(/(?<!sum-sign">)Σ/g, '<span class="sum-standalone">Σ</span>');
+    out = out.replace(/(?<!sum-sign">)Π/g, '<span class="op-big">Π</span>');
     return out;
   }
 

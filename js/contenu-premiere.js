@@ -11,6 +11,7 @@
   const f = M.frac;
   const r = M.sqrt;
   const C = G.colors;
+  const F = window.Fig;
 
   /* ==================== Suites numériques ==================== */
 
@@ -844,7 +845,7 @@
           p.plot((x) => Math.sin(x), { color: C.SIN, width: 2.4 });
           p.text(0.4, 1.25, 'cos x', { color: C.ACCENT, bold: true });
           p.text(1.9, 1.15, 'sin x', { color: C.SIN, bold: true });
-          p.vline(0, { color: 'rgba(246, 241, 232, 0.2)' });
+          p.vline(0, { color: 'rgba(243, 240, 255, 0.2)' });
         },
       });
     },
@@ -913,8 +914,10 @@
     formula: ['u · v = ‖u‖ ‖v‖ cos θ', 'u ⊥ v ⟺ u · v = 0'],
     plot(canvas, panel) {
       return G.frame(canvas, panel, {
-        view: { xmin: -0.5, xmax: 4, ymin: -1, ymax: 3 },
-        params: [{ key: 'deg', label: 'angle θ', min: 0, max: 180, step: 5, value: 60, decimals: 0, format: (v) => `${v}°` }],
+        view: { xmin: -0.6, xmax: 4, ymin: -1, ymax: 3 },
+        params: [
+          { key: 'deg', label: 'angle θ', min: 0, max: 180, step: 5, value: 60, decimals: 0, format: (v) => `${v}°` },
+        ],
         draw(p) {
           const t = (p.state.deg * Math.PI) / 180;
           const vx = 2 * Math.cos(t);
@@ -926,11 +929,30 @@
           p.line(vx, vy, vx, 0, { color: C.BLUE, dash: [4, 4] });
           p.dot(vx, 0, { color: C.BLUE, r: 4 });
           p.dot(0, 0, { color: C.MUTED, r: 3.5 });
+          const ctx = p.ctx;
+          const [ox, oy] = p.map(0, 0);
+          const arc = Math.min(p.w, p.h) * 0.1;
+          ctx.save();
+          ctx.strokeStyle = C.VIOLET;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(ox, oy, arc, 0, -t, true);
+          ctx.stroke();
+          ctx.restore();
+          p.text(1.15 * Math.cos(t / 2), 0.85 * Math.sin(t / 2), 'θ', {
+            color: C.VIOLET,
+            bold: true,
+            align: 'center',
+          });
         },
         readout(s) {
           const t = (s.deg * Math.PI) / 180;
-          return `u · v = ${M.com(6 * Math.cos(t))} · cos θ = ${M.com(Math.cos(t))}`;
+          return (
+            `<div class="kv"><dt>u · v</dt><dd>3 × 2 × cos θ = ${M.com(6 * Math.cos(t))}</dd></div>` +
+            `<div class="kv"><dt>cos θ</dt><dd>${M.com(Math.cos(t), 3)}</dd></div>`
+          );
         },
+        caption: 'Fais varier θ : le produit scalaire change de signe quand l’angle dépasse 90°.',
       });
     },
   });
@@ -992,6 +1014,44 @@
     ],
     formula: ['a² = b² + c² − 2bc cos Â', 'cos Â = ' + f('b² + c² − a²', '2bc')],
     ex: 'b = 5, c = 7 et Â = 60° : a² = 25 + 49 − 70 × 0,5 = 39, donc a = √39 ≈ 6,24.',
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: -0.6, xmax: 8.6, ymin: -0.8, ymax: 7.2 },
+        params: [
+          { key: 'b', label: 'côté b = AC', min: 3, max: 7.5, step: 0.25, value: 5, decimals: 2 },
+          { key: 'c', label: 'côté c = AB', min: 3, max: 7.5, step: 0.25, value: 6.5, decimals: 2 },
+          { key: 'deg', label: 'angle Â', min: 25, max: 150, step: 5, value: 60, decimals: 0, format: (v) => `${v}°` },
+        ],
+        draw(p) {
+          const b = p.state.b;
+          const c = p.state.c;
+          const t = (p.state.deg * Math.PI) / 180;
+          const A = [0, 0];
+          const B = [c, 0];
+          const Cc = [b * Math.cos(t), b * Math.sin(t)];
+          F.poly(p, [A, B, Cc], { fill: 'rgba(255,184,107,0.12)', stroke: C.ACCENT, width: 2.6 });
+          p.line(A[0], A[1], A[0] + Math.cos(t) * 1.2, A[1] + Math.sin(t) * 1.2, { color: C.MUTED, width: 1.2 });
+          p.dot(A[0], A[1], { color: C.ACCENT, r: 4.5, label: 'A' });
+          p.dot(B[0], B[1], { color: C.ACCENT, r: 4.5, label: 'B', dx: 6, dy: 10 });
+          p.dot(Cc[0], Cc[1], { color: C.ACCENT, r: 4.5, label: 'C' });
+          p.text(B[0] / 2, 0, 'c', { color: C.ACCENT, bold: true, dy: 16, align: 'center' });
+          p.text(Cc[0] / 2, Cc[1] / 2, 'b', { color: C.SIN, bold: true, dx: -12 });
+          p.text((B[0] + Cc[0]) / 2, (B[1] + Cc[1]) / 2, 'a', { color: C.BLUE, bold: true, dx: 10 });
+          p.text(1.5 * Math.cos(t / 2), 1.5 * Math.sin(t / 2), 'Â', { color: C.VIOLET, bold: true, align: 'center' });
+        },
+        readout(s) {
+          const b = s.b;
+          const c = s.c;
+          const t = (s.deg * Math.PI) / 180;
+          const a2 = b * b + c * c - 2 * b * c * Math.cos(t);
+          return (
+            `<div class="kv"><dt>a² = b² + c² − 2bc cos Â</dt><dd>${M.com(a2)}</dd></div>` +
+            `<div class="kv"><dt>a = BC</dt><dd>${M.com(Math.sqrt(Math.max(0, a2)))}</dd></div>`
+          );
+        },
+        caption: 'Le théorème d’Al-Kashi généralise Pythagore : quand Â = 90°, le terme 2bc cos Â s’annule.',
+      });
+    },
   });
 
   K.slide('produit-scalaire', {
@@ -1006,6 +1066,57 @@
       'La distance de M à d est MH = ‖AM‖ × |sin θ|, avec θ l’angle entre AM et d.',
     ],
     ex: 'La distance d’un point M(x₀ ; y₀) à la droite ax + by + c = 0 vaut |ax₀ + by₀ + c| / √(a² + b²).',
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: -3.4, xmax: 4.0, ymin: -2.4, ymax: 3.0 },
+        params: [
+          { key: 'deg', label: 'inclinaison de d', min: -35, max: 35, step: 5, value: 15, decimals: 0, format: (v) => `${v}°` },
+          { key: 'mx', label: 'abscisse de M', min: -2, max: 3, step: 0.25, value: 1.5, decimals: 2 },
+          { key: 'my', label: 'ordonnée de M', min: 0.25, max: 2.75, step: 0.25, value: 1.75, decimals: 2 },
+        ],
+        draw(p) {
+          const th = (p.state.deg * Math.PI) / 180;
+          const ux = Math.cos(th);
+          const uy = Math.sin(th);
+          const M = [p.state.mx, p.state.my];
+          const t = M[0] * ux + M[1] * uy;
+          const H = [t * ux, t * uy];
+          p.line(-3.2 * ux, -3.2 * uy, 3.8 * ux, 3.8 * uy, { color: C.ACCENT, width: 2.6 });
+          p.text(3.5 * ux, 3.5 * uy, 'd', { color: C.ACCENT, bold: true, dx: 8 });
+          p.line(0, 0, M[0], M[1], { color: C.SIN, width: 2.4 });
+          p.line(0, 0, H[0], H[1], { color: C.BLUE, width: 3 });
+          p.line(M[0], M[1], H[0], H[1], { color: C.RED, width: 2, dash: [6, 5] });
+          const dx = M[0] - H[0];
+          const dy = M[1] - H[1];
+          const L = Math.hypot(dx, dy) || 1;
+          const nx = dx / L;
+          const ny = dy / L;
+          const s = 0.22;
+          p.line(H[0] + s * ux, H[1] + s * uy, H[0] + s * ux + s * nx, H[1] + s * uy + s * ny, {
+            color: C.MUTED, width: 1.4,
+          });
+          p.line(H[0] + s * nx, H[1] + s * ny, H[0] + s * ux + s * nx, H[1] + s * uy + s * ny, {
+            color: C.MUTED, width: 1.4,
+          });
+          p.dot(0, 0, { color: C.MUTED, r: 3.5, label: 'A' });
+          p.dot(M[0], M[1], { color: C.SIN, r: 5, label: 'M' });
+          p.dot(H[0], H[1], { color: C.BLUE, r: 5, label: 'H' });
+          p.text(M[0] / 2, M[1] / 2, 'AM', { color: C.SIN, bold: true, size: 12, dx: 8, dy: -8 });
+          p.text(H[0] / 2, H[1] / 2, 'AH', { color: C.BLUE, bold: true, size: 12, dy: 14 });
+          p.text((M[0] + H[0]) / 2, (M[1] + H[1]) / 2, 'MH', { color: C.RED, bold: true, size: 12, dx: 8 });
+        },
+        readout(s) {
+          const th = (s.deg * Math.PI) / 180;
+          const t = s.mx * Math.cos(th) + s.my * Math.sin(th);
+          const dist = Math.abs(-s.mx * Math.sin(th) + s.my * Math.cos(th));
+          return (
+            `<div class="kv"><dt>AM · AH</dt><dd>${M.com(t)} = AH</dd></div>` +
+            `<div class="kv"><dt>distance MH</dt><dd>${M.com(dist)}</dd></div>`
+          );
+        },
+        caption: 'H est le projeté orthogonal de M sur d : MH est la distance de M à d.',
+      });
+    },
   });
 
   K.slide('produit-scalaire', {
@@ -1046,6 +1157,50 @@
     ],
     formula: ['ax + by + c = 0', 'directeur (−b ; a),  normal (a ; b)'],
     ex: 'La droite d’équation 2x − 3y + 1 = 0 a pour vecteur normal (2 ; −3) et pour vecteur directeur (3 ; 2).',
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: -5, xmax: 5, ymin: -5, ymax: 5 },
+        params: [
+          { key: 'a', label: 'coefficient a', min: -3, max: 3, step: 0.5, value: 2, decimals: 1 },
+          { key: 'b', label: 'coefficient b', min: -3, max: 3, step: 0.5, value: 1, decimals: 1 },
+          { key: 'c', label: 'coefficient c', min: -4, max: 4, step: 0.5, value: -1, decimals: 1 },
+        ],
+        draw(p) {
+          let a = p.state.a;
+          let b = p.state.b;
+          const c = p.state.c;
+          if (Math.abs(a) + Math.abs(b) < 0.1) a = 1;
+          if (Math.abs(b) < 0.15) {
+            const x = -c / a;
+            p.line(x, -6, x, 6, { color: C.ACCENT, width: 2.6 });
+            p.text(x, 4.4, 'd', { color: C.ACCENT, bold: true, dx: 8 });
+          } else {
+            const y = (x) => -(a * x + c) / b;
+            p.line(-6, y(-6), 6, y(6), { color: C.ACCENT, width: 2.6 });
+            p.text(3.8, y(3.8), 'd', { color: C.ACCENT, bold: true, dx: 8 });
+          }
+          const d2 = a * a + b * b;
+          const P0 = [(-a * c) / d2, (-b * c) / d2];
+          p.dot(P0[0], P0[1], { color: C.SIN, r: 4.5 });
+          p.line(P0[0], P0[1], P0[0] + a * 0.75, P0[1] + b * 0.75, { color: C.RED, width: 2.4 });
+          p.text(P0[0] + a * 0.75, P0[1] + b * 0.75, 'n', { color: C.RED, bold: true, dx: 6 });
+          p.line(P0[0], P0[1], P0[0] - b * 0.75, P0[1] + a * 0.75, { color: C.BLUE, width: 2.4 });
+          p.text(P0[0] - b * 0.75, P0[1] + a * 0.75, 'u', { color: C.BLUE, bold: true, dx: 6 });
+        },
+        readout(s) {
+          let a = s.a;
+          const b = s.b;
+          const c = s.c;
+          if (Math.abs(a) + Math.abs(b) < 0.1) a = 1;
+          return (
+            `<div class="kv"><dt>équation</dt><dd>${M.com(a, 1)}x ${b < 0 ? '−' : '+'} ${M.com(Math.abs(b), 1)}y ${c < 0 ? '−' : '+'} ${M.com(Math.abs(c), 1)} = 0</dd></div>` +
+            `<div class="kv"><dt>vecteur normal</dt><dd>(${M.com(a, 1)} ; ${M.com(b, 1)})</dd></div>` +
+            `<div class="kv"><dt>vecteur directeur</dt><dd>(${M.com(-b, 1)} ; ${M.com(a, 1)})</dd></div>`
+          );
+        },
+        caption: 'Le vecteur normal n est rouge, le vecteur directeur u est bleu.',
+      });
+    },
   });
 
   K.slide('configurations-geometriques', {
@@ -1112,6 +1267,49 @@
       'Cercle et cercle : soustraire les équations pour obtenir l’axe radical, puis substituer.',
     ],
     ex: 'La droite y = x coupe le cercle (x − 1)² + y² = 1 là où (x − 1)² + x² = 1, soit 2x² − 2x = 0 : aux points (0 ; 0) et (1 ; 1).',
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: -1.6, xmax: 3.6, ymin: -2.6, ymax: 2.6 },
+        params: [
+          { key: 'm', label: 'pente m de la droite', min: -3, max: 3, step: 0.1, value: 1, decimals: 1 },
+          { key: 'p', label: 'ordonnée à l’origine p', min: -1.5, max: 2, step: 0.1, value: 0, decimals: 1 },
+        ],
+        draw(p) {
+          const m = p.state.m;
+          const q = p.state.p;
+          const upper = (x) => {
+            const u = x - 1;
+            if (u < -1 || u > 1) return NaN;
+            return Math.sqrt(Math.max(0, 1 - u * u));
+          };
+          p.plot(upper, { color: C.BLUE, width: 2.6 });
+          p.plot((x) => -upper(x), { color: C.BLUE, width: 2.6 });
+          p.dot(1, 0, { color: C.BLUE, r: 4, label: 'Ω' });
+          p.line(-2, -2 * m + q, 4, 4 * m + q, { color: C.ACCENT, width: 2.4 });
+          const A = 1 + m * m;
+          const B = 2 * m * q - 2;
+          const Cc = q * q;
+          const delta = B * B - 4 * A * Cc;
+          if (delta >= 0) {
+            const roots = delta < 1e-9 ? [-B / (2 * A)] : [(-B - Math.sqrt(delta)) / (2 * A), (-B + Math.sqrt(delta)) / (2 * A)];
+            roots.forEach((x) => p.dot(x, m * x + q, { color: C.SIN, r: 5.5, ring: C.ACCENT }));
+          }
+        },
+        readout(s) {
+          const m = s.m;
+          const q = s.p;
+          const A = 1 + m * m;
+          const B = 2 * m * q - 2;
+          const delta = B * B - 4 * A * q * q;
+          const contact = delta > 0.001 ? '2 points d’intersection' : delta >= -0.001 ? 'tangent : 1 point' : 'aucune intersection';
+          return (
+            `<div class="kv"><dt>Δ</dt><dd>${M.com(delta)}</dd></div>` +
+            `<div class="kv"><dt>position</dt><dd>${contact}</dd></div>`
+          );
+        },
+        caption: 'Déplace la droite : selon le signe de Δ, elle coupe le cercle en 0, 1 ou 2 points.',
+      });
+    },
   });
 
   K.slide('configurations-geometriques', {
@@ -1128,6 +1326,44 @@
       'Résoudre le système pour obtenir H, puis calculer MH.',
     ],
     ex: 'M(2 ; 3), d : y = x. La perpendiculaire a pour équation y = −x + 5 ; elle coupe d en H(2,5 ; 2,5), donc MH = √0,5 ≈ 0,707.',
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: -2.5, xmax: 4.5, ymin: -1.5, ymax: 4.5 },
+        params: [
+          { key: 'mx', label: 'abscisse de M', min: 0, max: 4, step: 0.25, value: 2, decimals: 2 },
+          { key: 'my', label: 'ordonnée de M', min: 0, max: 4, step: 0.25, value: 3, decimals: 2 },
+        ],
+        draw(p) {
+          const x = p.state.mx;
+          const y = p.state.my;
+          const h = (x + y) / 2;
+          p.line(-1, -1, 4.5, 4.5, { color: C.ACCENT, width: 2.4 });
+          p.text(4.1, 4.1, 'd', { color: C.ACCENT, bold: true, dx: 8 });
+          p.line(x, y, h, h, { color: C.RED, width: 2, dash: [6, 5] });
+          p.dot(x, y, { color: C.SIN, r: 5, label: 'M' });
+          p.dot(h, h, { color: C.BLUE, r: 5, label: 'H' });
+          const u1 = [Math.SQRT1_2, Math.SQRT1_2];
+          const u2 = [Math.SQRT1_2, -Math.SQRT1_2];
+          const s = 0.22;
+          p.line(h + s * u1[0], h + s * u1[1], h + s * u1[0] + s * u2[0], h + s * u1[1] + s * u2[1], {
+            color: C.MUTED, width: 1.3,
+          });
+          p.line(h + s * u2[0], h + s * u2[1], h + s * u1[0] + s * u2[0], h + s * u1[1] + s * u2[1], {
+            color: C.MUTED, width: 1.3,
+          });
+        },
+        readout(s) {
+          const x = s.mx;
+          const y = s.my;
+          const h = (x + y) / 2;
+          return (
+            `<div class="kv"><dt>H</dt><dd>(${M.com(h)} ; ${M.com(h)})</dd></div>` +
+            `<div class="kv"><dt>MH = |x − y| / √2</dt><dd>${M.com(Math.abs(x - y) / Math.SQRT2, 3)}</dd></div>`
+          );
+        },
+        caption: 'H est l’intersection de d avec la perpendiculaire à d passant par M.',
+      });
+    },
   });
 
   K.slide('configurations-geometriques', {
@@ -1140,6 +1376,53 @@
       'L’ensemble des points M tels que MA² + MB² = k est un cercle (ou un point, ou vide) ; on le trouve en développant avec le milieu de [AB].',
     ],
     ex: 'M(x ; y) avec MA² − MB² = 0 : en développant, les termes x² et y² s’éliminent et on obtient l’équation d’une droite, la médiatrice.',
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: -3.2, xmax: 3.2, ymin: -2.8, ymax: 2.8 },
+        params: [
+          { key: 'bx', label: 'abscisse de B', min: 0.5, max: 3, step: 0.25, value: 2, decimals: 2 },
+          { key: 'by', label: 'ordonnée de B', min: -1.5, max: 1.5, step: 0.25, value: 0.75, decimals: 2 },
+          { key: 't', label: 'position de M', min: -2.5, max: 2.5, step: 0.25, value: 1, decimals: 1 },
+        ],
+        draw(p) {
+          const A = [-1.2, 0];
+          const B = [p.state.bx, p.state.by];
+          const I = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+          const dx = B[0] - A[0];
+          const dy = B[1] - A[1];
+          const L = Math.hypot(dx, dy) || 1;
+          const px = -dy / L;
+          const py = dx / L;
+          const Pt = [I[0] + p.state.t * px, I[1] + p.state.t * py];
+          p.line(I[0] - 2.6 * px, I[1] - 2.6 * py, I[0] + 2.6 * px, I[1] + 2.6 * py, {
+            color: C.ACCENT, width: 2.4,
+          });
+          p.line(A[0], A[1], B[0], B[1], { color: 'rgba(243,240,255,0.38)', width: 1.6 });
+          p.line(Pt[0], Pt[1], A[0], A[1], { color: C.SIN, width: 2 });
+          p.line(Pt[0], Pt[1], B[0], B[1], { color: C.BLUE, width: 2 });
+          p.dot(A[0], A[1], { color: C.SIN, r: 5, label: 'A' });
+          p.dot(B[0], B[1], { color: C.BLUE, r: 5, label: 'B' });
+          p.dot(I[0], I[1], { color: C.MUTED, r: 3.5 });
+          p.dot(Pt[0], Pt[1], { color: C.ACCENT, r: 5.5, label: 'M' });
+        },
+        readout(s) {
+          const A = [-1.2, 0];
+          const B = [s.bx, s.by];
+          const I = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+          const dx = B[0] - A[0];
+          const dy = B[1] - A[1];
+          const L = Math.hypot(dx, dy) || 1;
+          const Pt = [I[0] + (s.t * -dy) / L, I[1] + (s.t * dx) / L];
+          const MA = Math.hypot(Pt[0] - A[0], Pt[1] - A[1]);
+          const MB = Math.hypot(Pt[0] - B[0], Pt[1] - B[1]);
+          return (
+            `<div class="kv"><dt>MA</dt><dd>${M.com(MA, 3)}</dd></div>` +
+            `<div class="kv"><dt>MB</dt><dd>${M.com(MB, 3)}</dd></div>`
+          );
+        },
+        caption: 'M décrit la médiatrice de [AB] : il reste toujours à égale distance de A et de B.',
+      });
+    },
   });
 
   K.slide('configurations-geometriques', {
@@ -1178,6 +1461,44 @@
       'La probabilité d’un événement est la somme des probabilités des chemins qui le réalisent.',
     ],
     formula: ['produit le long d’une branche', 'somme des chemins disjoints'],
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: 0, xmax: 10, ymin: 0, ymax: 6.4 },
+        grid: false,
+        axes: false,
+        draw(p) {
+          const root = [0.7, 3.2];
+          const A = [4.1, 5.0];
+          const Abar = [4.1, 1.4];
+          const AB = [8.5, 5.8];
+          const ABbar = [8.5, 4.2];
+          const AbarB = [8.5, 2.2];
+          const AbarBbar = [8.5, 0.6];
+          const branch = (a, b, color) => p.line(a[0], a[1], b[0], b[1], { color, width: 2 });
+          branch(root, A, C.ACCENT);
+          branch(root, Abar, C.ACCENT);
+          branch(A, AB, C.SIN);
+          branch(A, ABbar, C.SIN);
+          branch(Abar, AbarB, C.BLUE);
+          branch(Abar, AbarBbar, C.BLUE);
+          const dot = (pt, label, color, o) => p.dot(pt[0], pt[1], Object.assign({ color, r: 4.5, label }, o || {}));
+          dot(root, 'Ω', C.MUTED, { dx: -28, dy: 6 });
+          dot(A, 'A', C.ACCENT);
+          dot(Abar, 'Ā', C.ACCENT);
+          dot(AB, 'A ∩ B', C.SIN, { dx: 8, dy: -8 });
+          dot(ABbar, 'A ∩ B̄', C.SIN, { dx: 8, dy: 8 });
+          dot(AbarB, 'Ā ∩ B', C.BLUE, { dx: 8, dy: -8 });
+          dot(AbarBbar, 'Ā ∩ B̄', C.BLUE, { dx: 8, dy: 8 });
+          p.text(2.4, 4.45, 'P(A)', { color: C.ACCENT, bold: true, size: 12 });
+          p.text(2.4, 1.95, 'P(Ā)', { color: C.ACCENT, bold: true, size: 12 });
+          p.text(6.2, 5.75, 'P_A(B)', { color: C.SIN, bold: true, size: 12 });
+          p.text(6.2, 4.3, 'P_A(B̄)', { color: C.SIN, bold: true, size: 12 });
+          p.text(6.2, 2.05, 'P_Ā(B)', { color: C.BLUE, bold: true, size: 12 });
+          p.text(6.2, 0.75, 'P_Ā(B̄)', { color: C.BLUE, bold: true, size: 12 });
+        },
+        caption: 'On multiplie les probabilités le long d’un chemin, puis on additionne les chemins favorables.',
+      });
+    },
   });
 
   K.slide('probabilites-conditionnelles', {
@@ -1246,6 +1567,57 @@
       'P<sub>T</sub>(M) = 0,0099 / 0,0594 ≈ 0,167 : un test positif ne signifie pas être malade à 99 %.',
     ],
     rem: 'C’est le piège classique : la probabilité de T sachant M n’est pas la probabilité de M sachant T.',
+    plot(canvas, panel) {
+      return G.frame(canvas, panel, {
+        view: { xmin: -0.08, xmax: 1.08, ymin: 0, ymax: 1.25 },
+        grid: false,
+        axes: false,
+        params: [
+          {
+            key: 'prev',
+            label: 'prévalence P(M)',
+            min: 0.005,
+            max: 0.2,
+            step: 0.005,
+            value: 0.01,
+            decimals: 3,
+            format: (v) => `${M.com(v * 100, 1)} %`,
+          },
+          { key: 'sens', label: 'sensibilité P<sub>M</sub>(T)', min: 0.7, max: 0.99, step: 0.01, value: 0.99, decimals: 2 },
+          { key: 'spec', label: 'spécificité P<sub>M̄</sub>(T̄)', min: 0.85, max: 0.99, step: 0.01, value: 0.95, decimals: 2 },
+        ],
+        draw(p) {
+          const prev = p.state.prev;
+          const sens = p.state.sens;
+          const spec = p.state.spec;
+          const pT = prev * sens + (1 - prev) * (1 - spec);
+          const post = pT > 0 ? (prev * sens) / pT : 0;
+          p.rect(0, 0.3, 1, 0.42, {
+            fill: 'rgba(255,255,255,0.055)', stroke: 'rgba(243,240,255,0.22)', width: 1.4,
+          });
+          p.rect(0, 0.3, post, 0.42, { fill: 'rgba(255,184,107,0.42)', stroke: C.ACCENT, width: 2 });
+          p.text(0.5, 1.02, 'Parmi les tests positifs', { color: C.MUTED, size: 13, align: 'center', bold: true });
+          p.text(post / 2, 0.95, `${M.com(post * 100, 1)} % malades`, {
+            color: C.ACCENT, bold: true, size: 12, align: 'center',
+          });
+          p.text(0.5, 0.15, `${M.com((1 - post) * 100, 1)} % non malades`, {
+            color: C.MUTED, bold: true, size: 12, align: 'center',
+          });
+        },
+        readout(s) {
+          const prev = s.prev;
+          const sens = s.sens;
+          const spec = s.spec;
+          const pT = prev * sens + (1 - prev) * (1 - spec);
+          const post = pT > 0 ? (prev * sens) / pT : 0;
+          return (
+            `<div class="kv"><dt>P(T) : test positif</dt><dd>${M.com(pT, 4)}</dd></div>` +
+            `<div class="kv"><dt>P<sub>T</sub>(M) : malade sachant positif</dt><dd>${M.com(post, 3)}</dd></div>`
+          );
+        },
+        caption: 'Test de dépistage : une faible prévalence rend les faux positifs nombreux.',
+      });
+    },
   });
 
   K.slide('probabilites-conditionnelles', {
@@ -1345,7 +1717,7 @@
             const [x0, y0] = p.map(k - 0.38, 0);
             const [x1, y1] = p.map(k + 0.38, prob);
             p.ctx.save();
-            p.ctx.fillStyle = 'rgba(227, 199, 158, 0.28)';
+            p.ctx.fillStyle = 'rgba(255, 184, 107, 0.28)';
             p.ctx.strokeStyle = C.ACCENT;
             p.ctx.lineWidth = 1.6;
             p.ctx.fillRect(x0, y1, x1 - x0, y0 - y1);
@@ -1383,6 +1755,50 @@
     ],
     formula: ['P(X = k) = C<sub>n</sub><sup>k</sup> p<sup>k</sup> (1 − p)<sup>n−k</sup>', 'E(X) = np,  V(X) = np(1 − p)'],
     ex: 'On lance 10 fois une pièce équilibrée : X ~ B(10 ; 0,5). P(X = 5) = C₁₀⁵ × 0,5¹⁰ = 252/1024 ≈ 0,246.',
+    plot(canvas, panel) {
+      const binom = (n, k) => {
+        let r = 1;
+        for (let i = 1; i <= k; i += 1) r = (r * (n - k + i)) / i;
+        return r;
+      };
+      return G.frame(canvas, panel, {
+        view: { xmin: -0.6, xmax: 12.6, ymin: 0, ymax: 0.55 },
+        stretch: true,
+        params: [
+          { key: 'n', label: 'nombre d’essais n', min: 1, max: 12, step: 1, value: 10, decimals: 0 },
+          { key: 'p', label: 'probabilité p', min: 0, max: 1, step: 0.05, value: 0.5, decimals: 2 },
+        ],
+        draw(p) {
+          const n = Math.round(p.state.n);
+          const prob = p.state.p;
+          const probs = [];
+          for (let k = 0; k <= n; k += 1) {
+            probs.push(binom(n, k) * Math.pow(prob, k) * Math.pow(1 - prob, n - k));
+          }
+          const maxP = Math.max(...probs);
+          probs.forEach((pk, k) => {
+            const top = Math.abs(pk - maxP) < 1e-9;
+            p.rect(k - 0.34, 0, 0.68, pk, {
+              fill: top ? 'rgba(255,184,107,0.55)' : 'rgba(108,200,255,0.28)',
+              stroke: top ? C.ACCENT : C.BLUE,
+              width: 1.3,
+            });
+          });
+        },
+        readout(s) {
+          const n = Math.round(s.n);
+          const prob = s.p;
+          const modeK = Math.min(n, Math.floor((n + 1) * prob));
+          const pMode = binom(n, modeK) * Math.pow(prob, modeK) * Math.pow(1 - prob, n - modeK);
+          return (
+            `<div class="kv"><dt>E(X) = np</dt><dd>${M.com(n * prob)}</dd></div>` +
+            `<div class="kv"><dt>σ(X) = √(np(1 − p))</dt><dd>${M.com(Math.sqrt(n * prob * (1 - prob)))}</dd></div>` +
+            `<div class="kv"><dt>valeur la plus probable</dt><dd>k = ${modeK} (p ≈ ${M.com(pMode, 3)})</dd></div>`
+          );
+        },
+        caption: 'Fais varier n et p : la distribution se resserre autour de np.',
+      });
+    },
   });
 
   K.slide('variables-aleatoires', {

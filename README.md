@@ -30,6 +30,10 @@ intitulés des manuels de spécialité (Lelivrescolaire / Sésamath) :
 Une diapo = une notion du cours, avec les blocs utiles : **définition**, **théorème**,
 **propriété**, **méthode** et **exemple**. Aucun exercice. Les figures gardent leurs
 curseurs de réglage. Chaque chapitre couvre l’intégralité du cours du manuel correspondant.
+Les chapitres de géométrie ont des figures manipulables : positions relatives dans
+l’espace (plans sécants, parallèles, droite et plan), sphère coupée par un plan, produit
+scalaire et projection, droite et cercle, médiatrice, plan complexe, graphe et matrice
+d’adjacence ; les probabilités ont leur arbre pondéré et un test de dépistage réglable.
 
 Le sommaire d’une classe est présenté en **deux colonnes** et tient sur un seul écran,
 sans défilement.
@@ -81,12 +85,13 @@ Le dessin est mémorisé en coordonnées « monde » et conservé quand on ferme
 | `index.html` | accueil : les trois sections |
 | `niveau.html` | sommaire d’une section (`?n=premiere`), en deux colonnes |
 | `cours.html` | diaporama d’un chapitre (`?n=premiere&c=suites`) |
-| `styles.css` | thème sombre chaud, mises en page, blocs de cours, zoom des figures |
+| `styles.css` | thème sombre « minuit » (accents ambre, violet, menthe), mises en page, blocs de cours, zoom des figures |
 | `js/catalogue.js` | sections, chapitres et ordre des chapitres |
 | `js/hub.js`, `js/level.js` | rendu de l’accueil et des sommaires |
 | `js/deck.js` | moteur de diapos : navigation, sommaire, agrandissement, zoom |
 | `js/kit.js` | fabrique de diapos (blocs définition/théorème/propriété/méthode/exemple, figures) |
 | `js/plots.js` | figures : repère, courbes, tangentes, aires, points |
+| `js/figures.js` | figures de géométrie : projection 3D, polygones, vecteurs, sélecteurs de cas |
 | `js/helpers.js` | formats français, fractions, racines, canvas net, curseurs |
 | `js/note.js` | page blanche de notes |
 | `js/slides-trigo.js` | chapitre Trigonométrie : cercle, angles associés, équations interactives |

@@ -4,17 +4,17 @@
 window.G = (function () {
   'use strict';
 
-  const INK = '#f6f1e8';
-  const MUTED = 'rgba(246, 241, 232, 0.55)';
-  const GRID = 'rgba(246, 241, 232, 0.075)';
-  const AXIS = 'rgba(246, 241, 232, 0.34)';
-  const ACCENT = '#e3c79e';
-  const COS = '#e3c79e';
-  const SIN = '#8fcbb6';
-  const BLUE = '#7cb0ff';
-  const VIOLET = '#b4a8f0';
-  const RED = '#e08c7c';
-  const GREEN = '#8fc7a6';
+  const INK = '#f3f0ff';
+  const MUTED = 'rgba(243, 240, 255, 0.56)';
+  const GRID = 'rgba(243, 240, 255, 0.075)';
+  const AXIS = 'rgba(243, 240, 255, 0.34)';
+  const ACCENT = '#ffb86b';
+  const COS = '#ffb86b';
+  const SIN = '#5ef2c8';
+  const BLUE = '#6cc8ff';
+  const VIOLET = '#b39cff';
+  const RED = '#ff7a90';
+  const GREEN = '#6ee7b7';
 
   function niceStep(unitsPerPx) {
     const target = unitsPerPx * 78;
@@ -87,7 +87,7 @@ window.G = (function () {
         },
       };
       bind(p);
-      axes(p);
+      if (spec.axes !== false) axes(p);
       if (spec.draw) spec.draw(p);
     });
 
@@ -186,7 +186,7 @@ window.G = (function () {
       if (labelX < 26) continue;
       ctx.fillText(M.com(v, ydec), labelX, sy);
     }
-    ctx.fillStyle = 'rgba(246, 241, 232, 0.45)';
+    ctx.fillStyle = 'rgba(243, 240, 255, 0.45)';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
     ctx.fillText('O', ax - 6, ay + 6);
@@ -282,7 +282,7 @@ window.G = (function () {
       const opts = o || {};
       const n = opts.samples || 240;
       ctx.save();
-      ctx.fillStyle = opts.color || 'rgba(227, 199, 158, 0.16)';
+      ctx.fillStyle = opts.color || 'rgba(255, 184, 107, 0.16)';
       ctx.beginPath();
       const [x0] = map(a, 0);
       const [x1] = map(b, 0);
@@ -314,7 +314,7 @@ window.G = (function () {
       const width = Math.abs(x1 - x0);
       const height = Math.abs(y1 - y0);
       ctx.save();
-      ctx.fillStyle = opts.fill || 'rgba(227, 199, 158, 0.18)';
+      ctx.fillStyle = opts.fill || 'rgba(255, 184, 107, 0.18)';
       ctx.fillRect(left, top, width, height);
       if (opts.stroke) {
         ctx.strokeStyle = opts.stroke;
@@ -358,13 +358,13 @@ window.G = (function () {
     points.forEach((pt, i) => {
       if (opts.stems) {
         p.line(pt[0], 0, pt[0], pt[1], {
-          color: opts.stemColor || 'rgba(227, 199, 158, 0.3)',
+          color: opts.stemColor || 'rgba(255, 184, 107, 0.3)',
           width: 1.2,
         });
       }
       if (opts.join && i > 0) {
         p.line(points[i - 1][0], points[i - 1][1], pt[0], pt[1], {
-          color: opts.joinColor || 'rgba(227, 199, 158, 0.35)',
+          color: opts.joinColor || 'rgba(255, 184, 107, 0.35)',
           width: 1.2,
           dash: [3, 4],
         });
